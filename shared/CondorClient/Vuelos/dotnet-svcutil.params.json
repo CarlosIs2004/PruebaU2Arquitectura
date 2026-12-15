@@ -1,0 +1,15 @@
+{
+  "providerId": "Microsoft.Tools.ServiceModel.Svcutil",
+  "version": "8.0.0",
+  "options": {
+    "inputs": [
+      "http://localhost:5001/VuelosService.svc?wsdl"
+    ],
+    "namespaceMappings": [
+      "*, CondorClient.Vuelos"
+    ],
+    "outputFile": "VuelosReference.cs",
+    "targetFramework": "net10.0",
+    "typeReuseMode": "All"
+  }
+}
