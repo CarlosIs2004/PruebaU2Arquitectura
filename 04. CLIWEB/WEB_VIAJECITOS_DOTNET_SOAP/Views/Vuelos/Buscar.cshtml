@@ -1,0 +1,48 @@
+@model BusquedaViewModel
+@{ ViewData["Title"] = "Buscar vuelos"; }
+<h2 class="mb-3">Buscar vuelos</h2>
+@if (Model.Error is not null)
+{
+    <div class="alert alert-danger">@Model.Error</div>
+}
+<form asp-action="Resultados" method="get" class="card card-body shadow-sm">
+    <div class="row g-3 align-items-end">
+        <div class="col-md-3">
+            <label asp-for="Origen" class="form-label">Ciudad origen (codigo)</label>
+            <input asp-for="Origen" class="form-control text-uppercase" maxlength="3" list="ciudades" />
+            <span asp-validation-for="Origen" class="text-danger small"></span>
+        </div>
+        <div class="col-md-3">
+            <label asp-for="Destino" class="form-label">Ciudad destino (codigo)</label>
+            <input asp-for="Destino" class="form-control text-uppercase" maxlength="3" list="ciudades" />
+            <span asp-validation-for="Destino" class="text-danger small"></span>
+        </div>
+        <div class="col-md-3">
+            <label asp-for="Fecha" class="form-label">Fecha de viaje</label>
+            <input asp-for="Fecha" type="date" class="form-control" />
+            <span asp-validation-for="Fecha" class="text-danger small"></span>
+        </div>
+        <div class="col-md-3 d-grid">
+            <button class="btn btn-primary btn-lg">Buscar</button>
+        </div>
+    </div>
+    <datalist id="ciudades">
+        @foreach (var c in Model.Ciudades)
+        {
+            <option value="@c.Codigo">@c.Nombre - @c.Aeropuerto</option>
+        }
+    </datalist>
+</form>
+@if (Model.Ciudades.Length > 0)
+{
+    <h5 class="mt-4">Ciudades disponibles</h5>
+    <table class="table table-sm bg-white">
+        <thead><tr><th>Codigo</th><th>Ciudad</th><th>Pais</th><th>Aeropuerto</th></tr></thead>
+        <tbody>
+        @foreach (var c in Model.Ciudades)
+        {
+            <tr><td><strong>@c.Codigo</strong></td><td>@c.Nombre</td><td>@c.Pais</td><td>@c.Aeropuerto</td></tr>
+        }
+        </tbody>
+    </table>
+}

@@ -1,0 +1,19 @@
+@model IReadOnlyList<WEB_VIAJECITOS_DOTNET_SOAP.Services.Conversion>
+<div class="card shadow-sm">
+    <div class="card-header">Precio en otras monedas <span class="text-muted small">(Frankfurter)</span></div>
+    <div class="card-body">
+        @if (Model.Count == 0)
+        {
+            <p class="text-muted mb-0">El servicio de tipos de cambio no esta disponible en este momento.</p>
+        }
+        else
+        {
+            <ul class="list-unstyled mb-0">
+                @foreach (var c in Model)
+                {
+                    <li><strong>@c.Monto.ToString("N2") @c.Moneda</strong> <span class="text-muted small">(1 USD = @c.Tasa @c.Moneda, @c.Fecha)</span></li>
+                }
+            </ul>
+        }
+    </div>
+</div>

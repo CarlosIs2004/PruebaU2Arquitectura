@@ -1,0 +1,67 @@
+@model ReservaViewModel
+@{ ViewData["Title"] = "Reserva"; var i = Model.Input; }
+<h2>Reserva de vuelo</h2>
+<p class="text-muted">Paso 1 de 3: datos del pasajero y forma de pago</p>
+<partial name="_ResumenVuelo" model="Model.Vuelo" />
+@if (Model.Error is not null) { <div class="alert alert-danger">@Model.Error</div> }
+<form asp-action="Asientos" method="post" class="card card-body shadow-sm">
+    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+    <input type="hidden" name="Input.VueloId" value="@i.VueloId" />
+    <input type="hidden" name="Input.Origen" value="@i.Origen" />
+    <input type="hidden" name="Input.Destino" value="@i.Destino" />
+    <input type="hidden" name="Input.Fecha" value="@i.Fecha.ToString("yyyy-MM-dd")" />
+    <div class="row g-3">
+        <div class="col-md-4">
+            <label class="form-label">Cedula</label>
+            <input asp-for="Input.Cedula" class="form-control" maxlength="10" />
+            <span asp-validation-for="Input.Cedula" class="text-danger small"></span>
+        </div>
+        <div class="col-md-8">
+            <label class="form-label">Nombres completos</label>
+            <input asp-for="Input.Nombres" class="form-control" />
+            <span asp-validation-for="Input.Nombres" class="text-danger small"></span>
+        </div>
+        <div class="col-md-6">
+            <label class="form-label">Correo</label>
+            <input asp-for="Input.Correo" class="form-control" />
+            <span asp-validation-for="Input.Correo" class="text-danger small"></span>
+        </div>
+        <div class="col-md-3">
+            <label class="form-label">Telefono</label>
+            <input asp-for="Input.Telefono" class="form-control" />
+        </div>
+        <div class="col-md-3">
+            <label class="form-label">Numero de boletos</label>
+            <input asp-for="Input.Cantidad" type="number" min="1" max="6" class="form-control" />
+            <span asp-validation-for="Input.Cantidad" class="text-danger small"></span>
+        </div>
+        <div class="col-md-6">
+            <label class="form-label">Forma de pago</label>
+            <select asp-for="Input.FormaPago" class="form-select" id="formaPago">
+                <option value="CONTADO">Contado</option>
+                <option value="CREDITO">Credito (16.5% anual)</option>
+                <option value="QR">Codigo QR</option>
+            </select>
+            <span asp-validation-for="Input.FormaPago" class="text-danger small"></span>
+        </div>
+        <div class="col-md-6" id="grupoCuotas">
+            <label class="form-label">Cuotas</label>
+            <select asp-for="Input.Cuotas" class="form-select">
+                <option value="3">3 meses</option>
+                <option value="6">6 meses</option>
+                <option value="12">12 meses</option>
+            </select>
+            <span asp-validation-for="Input.Cuotas" class="text-danger small"></span>
+        </div>
+    </div>
+    <div class="mt-3">
+        <button class="btn btn-primary">Continuar a seleccion de asientos</button>
+    </div>
+</form>
+@section Scripts {
+    <script>
+        const fp = document.getElementById("formaPago"), gc = document.getElementById("grupoCuotas");
+        const sync = () => gc.style.display = fp.value === "CREDITO" ? "" : "none";
+        fp.addEventListener("change", sync); sync();
+    </script>
+}

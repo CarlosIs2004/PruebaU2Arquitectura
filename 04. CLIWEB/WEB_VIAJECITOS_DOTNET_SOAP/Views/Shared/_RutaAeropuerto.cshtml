@@ -1,0 +1,20 @@
+@model (CondorClient.Vuelos.CiudadDto? Origen, CondorClient.Vuelos.CiudadDto? Destino)
+@using System.Globalization
+@if (Model.Origen is not null && Model.Destino is not null)
+{
+    var ci = CultureInfo.InvariantCulture;
+    <div class="card shadow-sm">
+        <div class="card-header d-flex justify-content-between align-items-center">
+            <span>Mapa del vuelo y ruta al aeropuerto <span class="text-muted small">(Leaflet + OSRM)</span></span>
+            <button type="button" id="btnRuta" class="btn btn-sm btn-outline-primary no-print">Como llegar a @Model.Origen.Codigo</button>
+        </div>
+        <div class="card-body">
+            <div id="mapa" class="mapa"
+                 data-olat="@Model.Origen.Latitud.ToString(ci)" data-olon="@Model.Origen.Longitud.ToString(ci)"
+                 data-oname="@Model.Origen.Aeropuerto"
+                 data-dlat="@Model.Destino.Latitud.ToString(ci)" data-dlon="@Model.Destino.Longitud.ToString(ci)"
+                 data-dname="@Model.Destino.Aeropuerto"></div>
+            <div id="rutaInfo" class="small mt-2 text-muted">Pulsa "Como llegar" para calcular la ruta desde tu ubicacion. Si no compartes tu ubicacion, haz clic en el mapa para elegir el punto de partida.</div>
+        </div>
+    </div>
+}

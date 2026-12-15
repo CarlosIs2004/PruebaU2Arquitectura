@@ -1,0 +1,7 @@
+@model CondorClient.Vuelos.VueloDto
+<div class="card shadow-sm mb-3">
+    <div class="card-body">
+        <h5 class="mb-1">@Model.NombreOrigen (@Model.CiudadOrigen) &rarr; @Model.NombreDestino (@Model.CiudadDestino)</h5>
+        <div class="text-muted">Vuelo #@Model.Id &middot; @Model.HoraSalida.ToString("dd/MM/yyyy HH:mm") &middot; <strong>$@Model.Valor.ToString("N2")</strong> por pasajero &middot; @Model.AsientosDisponibles asientos libres</div>
+    </div>
+</div>

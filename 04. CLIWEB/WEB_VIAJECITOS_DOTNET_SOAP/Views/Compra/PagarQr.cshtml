@@ -1,0 +1,19 @@
+@{
+    ViewData["Title"] = "Pago QR";
+    var referencia = ViewData["Referencia"] as string;
+}
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="card shadow-sm text-center">
+            <div class="card-header">Confirmar pago con QR</div>
+            <div class="card-body">
+                <p>Referencia de pago</p>
+                <p class="fs-4"><code>@referencia</code></p>
+                <form asp-action="PagarQr" method="post">
+                    <input type="hidden" name="referencia" value="@referencia" />
+                    <button class="btn btn-success btn-lg">Pagar ahora</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>

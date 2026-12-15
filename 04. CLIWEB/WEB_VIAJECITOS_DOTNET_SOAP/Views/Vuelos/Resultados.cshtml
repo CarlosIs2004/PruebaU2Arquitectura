@@ -1,0 +1,67 @@
+@model ResultadoViewModel
+@{
+    ViewData["Title"] = "Resultados";
+    var b = Model.Busqueda;
+}
+@section Head { <partial name="_Leaflet" /> }
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2 class="mb-0">@b.Origen &rarr; @b.Destino <small class="text-muted fs-5">@b.Fecha.ToString("dd/MM/yyyy")</small></h2>
+    <a asp-action="Buscar" class="btn btn-outline-secondary">Nueva busqueda</a>
+</div>
+
+@if (Model.MayorValor is null)
+{
+    <div class="alert alert-warning fs-4 text-center py-5">Vuelo no Disponible</div>
+}
+else
+{
+    var v = Model.MayorValor;
+    <div class="row g-3">
+        <div class="col-lg-7">
+            <div class="card card-vuelo-top shadow-sm mb-3">
+                <div class="card-header bg-primary text-white">Vuelo de mayor valor</div>
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h4 class="mb-1">@v.NombreOrigen (@v.CiudadOrigen) &rarr; @v.NombreDestino (@v.CiudadDestino)</h4>
+                            <div class="text-muted">Vuelo #@v.Id &middot; Salida @v.HoraSalida.ToString("dd/MM/yyyy HH:mm")</div>
+                            <div class="text-muted">Asientos disponibles: @v.AsientosDisponibles de @v.Capacidad</div>
+                        </div>
+                        <div class="text-end">
+                            <div class="precio">$@v.Valor.ToString("N2")</div>
+                            <div class="small text-muted">USD por pasajero</div>
+                        </div>
+                    </div>
+                    <a class="btn btn-primary btn-lg mt-3"
+                       asp-controller="Compra" asp-action="Reservar"
+                       asp-route-vueloId="@v.Id" asp-route-origen="@b.Origen" asp-route-destino="@b.Destino"
+                       asp-route-fecha="@b.Fecha.ToString("yyyy-MM-dd")">Reservar este vuelo</a>
+                </div>
+            </div>
+            @if (Model.Vuelos.Length > 1)
+            {
+                <h6>Todos los vuelos encontrados (@Model.Vuelos.Length)</h6>
+                <table class="table table-sm bg-white">
+                    <thead><tr><th>#</th><th>Salida</th><th class="text-end">Valor</th><th>Disponibles</th></tr></thead>
+                    <tbody>
+                    @foreach (var x in Model.Vuelos.OrderByDescending(x => x.Valor))
+                    {
+                        <tr class="@(x.Id == v.Id ? "table-primary" : "")">
+                            <td>@x.Id</td><td>@x.HoraSalida.ToString("HH:mm")</td>
+                            <td class="text-end">$@x.Valor.ToString("N2")</td><td>@x.AsientosDisponibles</td>
+                        </tr>
+                    }
+                    </tbody>
+                </table>
+            }
+            <partial name="_Conversiones" model="Model.Conversiones" />
+        </div>
+        <div class="col-lg-5">
+            <partial name="_RutaAeropuerto" model="(Model.CiudadOrigen, Model.CiudadDestino)" />
+        </div>
+    </div>
+}
+@section Scripts {
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="~/js/ruta.js" asp-append-version="true"></script>
+}

@@ -1,0 +1,69 @@
+@model ReservaViewModel
+@{
+    ViewData["Title"] = "Seleccion de asientos";
+    var i = Model.Input;
+    const string letras = "ABCDEF";
+    var filas = (int)Math.Ceiling(Model.Vuelo.Capacidad / 6.0);
+    var total = Model.Vuelo.Valor * i.Cantidad;
+}
+<h2>Seleccion de asientos</h2>
+<p class="text-muted">Paso 2 de 3: elija @i.Cantidad asiento(s)</p>
+<partial name="_ResumenVuelo" model="Model.Vuelo" />
+@if (!string.IsNullOrWhiteSpace(Model.Error)) { <div class="alert alert-danger">@Model.Error</div> }
+<form asp-action="Comprar" method="post">
+    <partial name="_ReservaOculta" model="i" />
+    <div class="row g-4">
+        <div class="col-md-6 text-center">
+            <div class="mb-2 small">
+                <span class="badge" style="background:#e3f2fd;color:#000">Libre</span>
+                <span class="badge bg-primary">Seleccionado</span>
+                <span class="badge" style="background:#ffcdd2;color:#b71c1c">Ocupado</span>
+            </div>
+            <div class="asientos">
+                @for (var f = 1; f <= filas; f++)
+                {
+                    for (var l = 0; l < 6; l++)
+                    {
+                        if (l == 3) { <div class="pasillo">@f</div> }
+                        var codigo = $"{f}{letras[l]}";
+                        var existe = (f - 1) * 6 + l < Model.Vuelo.Capacidad;
+                        var ocupado = Model.Ocupados.Contains(codigo);
+                        <label class="asiento" title="@codigo">
+                            <input type="checkbox" name="Input.Asientos" value="@codigo"
+                                   @(ocupado || !existe ? "disabled" : "")
+                                   @(i.Asientos.Contains(codigo) ? "checked" : "") />
+                            <span>@codigo</span>
+                        </label>
+                    }
+                }
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="card shadow-sm">
+                <div class="card-header">Resumen</div>
+                <div class="card-body">
+                    <p class="mb-1"><strong>Pasajero:</strong> @i.Nombres (@i.Cedula)</p>
+                    <p class="mb-1"><strong>Forma de pago:</strong> @i.FormaPago @(i.FormaPago == "CREDITO" ? $"- {i.Cuotas} cuotas" : "")</p>
+                    <p class="mb-1"><strong>Asientos:</strong> <span id="seleccion">-</span></p>
+                    <p class="mb-1"><strong>Subtotal:</strong> $@total.ToString("N2") + IVA 15%</p>
+                    <button class="btn btn-success btn-lg mt-2" id="btnComprar" disabled>Comprar boleto</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</form>
+@section Scripts {
+    <script>
+        const max = @i.Cantidad;
+        const boxes = [...document.querySelectorAll(".asiento input")];
+        const sel = document.getElementById("seleccion"), btn = document.getElementById("btnComprar");
+        function sync() {
+            const marcados = boxes.filter(b => b.checked);
+            boxes.forEach(b => { if (!b.checked && !b.hasAttribute("data-off")) b.disabled = b.defaultDisabled || marcados.length >= max; });
+            sel.textContent = marcados.map(b => b.value).join(", ") || "-";
+            btn.disabled = marcados.length !== max;
+        }
+        boxes.forEach(b => { b.defaultDisabled = b.disabled; b.addEventListener("change", sync); });
+        sync();
+    </script>
+}

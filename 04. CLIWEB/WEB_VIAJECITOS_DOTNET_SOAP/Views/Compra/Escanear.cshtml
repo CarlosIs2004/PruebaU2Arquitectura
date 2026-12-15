@@ -1,0 +1,31 @@
+@{ ViewData["Title"] = "Escanear QR"; }
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <h2>Pagar con codigo QR</h2>
+        <p class="text-muted">Apunte la camara al codigo QR de su factura.</p>
+        <div id="lector" class="bg-white rounded"></div>
+        <div id="resultado" class="mt-2 small text-muted"></div>
+        <hr />
+        <form asp-action="PagarQr" method="get" class="d-flex gap-2">
+            <input name="referencia" class="form-control" placeholder="O ingrese la referencia (QR-...)" />
+            <button class="btn btn-outline-primary">Continuar</button>
+        </form>
+    </div>
+</div>
+@section Scripts {
+    <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+    <script>
+        if (window.Html5QrcodeScanner) {
+            const scanner = new Html5QrcodeScanner("lector", { fps: 10, qrbox: 240 }, false);
+            scanner.render(texto => {
+                scanner.clear();
+                document.getElementById("resultado").textContent = "Leido: " + texto;
+                try {
+                    const url = new URL(texto);
+                    const ref = url.searchParams.get("referencia");
+                    window.location = "@Url.Action("PagarQr")?referencia=" + encodeURIComponent(ref || texto);
+                } catch { window.location = "@Url.Action("PagarQr")?referencia=" + encodeURIComponent(texto); }
+            });
+        }
+    </script>
+}

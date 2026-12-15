@@ -1,0 +1,115 @@
+:root {
+    --vj-azul: #0b3d91;
+    --vj-azul-2: #1565c0;
+    --vj-fondo: #f3f6fb;
+    --vj-borde: #dfe6f1;
+    --vj-texto: #1f2a3c;
+}
+
+html { font-size: 15px; position: relative; min-height: 100%; }
+body { margin-bottom: 70px; background: var(--vj-fondo); color: var(--vj-texto); }
+
+/* Navigation */
+.bg-viajecitos { background: linear-gradient(90deg, var(--vj-azul), var(--vj-azul-2)); }
+.navbar-dark .nav-link { color: rgba(255, 255, 255, .85); border-radius: 8px; padding: .45rem .8rem; }
+.navbar-dark .nav-link:hover { color: #fff; background: rgba(255, 255, 255, .12); }
+.navbar-brand { letter-spacing: .2px; }
+
+/* Hero */
+.hero {
+    background: linear-gradient(120deg, var(--vj-azul) 0%, #1e88e5 100%);
+    color: #fff;
+    border-radius: 18px;
+    padding: 3rem 2.2rem;
+    box-shadow: 0 10px 30px rgba(11, 61, 145, .18);
+}
+.hero .btn-light { color: var(--vj-azul); font-weight: 600; border-radius: 10px; }
+
+/* Cards */
+.card {
+    border: 1px solid var(--vj-borde);
+    border-radius: 14px;
+    box-shadow: 0 2px 12px rgba(11, 61, 145, .06);
+    overflow: hidden;
+}
+.card-header {
+    background: #fff;
+    border-bottom: 1px solid var(--vj-borde);
+    font-weight: 600;
+    color: var(--vj-azul);
+}
+.card-vuelo-top { border: 2px solid var(--vj-azul-2); }
+.card-vuelo-top .card-header { background: var(--vj-azul-2); color: #fff; border-bottom: 0; }
+
+/* Buttons */
+.btn { border-radius: 10px; font-weight: 500; }
+.btn-primary { background: var(--vj-azul-2); border-color: var(--vj-azul-2); }
+.btn-primary:hover { background: var(--vj-azul); border-color: var(--vj-azul); }
+.btn-success { background: #2e7d32; border-color: #2e7d32; }
+.btn-outline-primary { color: var(--vj-azul-2); border-color: var(--vj-azul-2); }
+
+/* Forms */
+.form-control, .form-select { border-radius: 10px; border-color: #cdd7e6; }
+.form-control:focus, .form-select:focus { border-color: var(--vj-azul-2); box-shadow: 0 0 0 .2rem rgba(21, 101, 192, .15); }
+.form-label { font-weight: 600; font-size: .9rem; color: #3d4a61; }
+
+/* Tables */
+.table { --bs-table-bg: #fff; }
+.table thead th {
+    background: #e8f0fe;
+    color: var(--vj-azul);
+    font-weight: 600;
+    border-bottom: 0;
+    font-size: .88rem;
+}
+.table > :not(caption) > * > * { border-color: #edf1f8; }
+.table-primary, .table-primary > * { background: #dbeafe !important; }
+
+/* Prices */
+.precio { font-size: 2.2rem; font-weight: 700; color: var(--vj-azul); line-height: 1; }
+
+/* Map */
+.mapa { height: 380px; border-radius: 12px; border: 1px solid var(--vj-borde); }
+
+/* Seats */
+.asientos {
+    display: inline-grid;
+    grid-template-columns: repeat(3, 48px) 30px repeat(3, 48px);
+    gap: 8px;
+    padding: 1.2rem;
+    background: #fff;
+    border-radius: 16px;
+    border: 1px solid var(--vj-borde);
+    box-shadow: 0 2px 12px rgba(11, 61, 145, .06);
+}
+.asientos .pasillo { text-align: center; color: #b0bccf; font-size: .8rem; align-self: center; }
+.asiento { cursor: pointer; }
+.asiento input { display: none; }
+.asiento span {
+    display: block;
+    width: 48px;
+    height: 44px;
+    line-height: 44px;
+    text-align: center;
+    border-radius: 10px 10px 6px 6px;
+    background: #e3eefd;
+    border: 1px solid #9ec5f5;
+    color: var(--vj-azul);
+    font-size: .82rem;
+    font-weight: 600;
+    transition: transform .08s ease, background .15s ease;
+}
+.asiento:hover span { transform: translateY(-2px); }
+.asiento input:checked + span { background: var(--vj-azul-2); border-color: var(--vj-azul); color: #fff; }
+.asiento input:disabled + span { background: #f4c7c3; border-color: #e57373; color: #b71c1c; cursor: not-allowed; }
+.asiento input:disabled + span:hover { transform: none; }
+
+/* Invoice */
+.factura { background: #fff; border-radius: 16px; padding: 2rem; border: 1px solid var(--vj-borde); box-shadow: 0 2px 12px rgba(11, 61, 145, .06); }
+.factura h4 { color: var(--vj-azul); }
+.factura tfoot td { border-top: 2px solid var(--vj-borde); }
+
+/* Footer */
+.footer { background: #fff; font-size: .88rem; }
+
+@media print { nav, footer, .no-print { display: none !important; } body { background: #fff; } }

@@ -1,0 +1,20 @@
+@{ ViewData["Title"] = "Inicio"; }
+<div class="hero mb-4">
+    <h1 class="display-5 fw-bold">Viaja con Viajecitos SA</h1>
+    <p class="lead">Compra tus boletos de Aerolineas Condor en linea: busca tu vuelo, elige tus asientos y paga al contado, a credito o con codigo QR.</p>
+    <a class="btn btn-light btn-lg" asp-controller="Vuelos" asp-action="Buscar">Buscar vuelos</a>
+</div>
+<div class="row g-3">
+    <div class="col-md-4"><div class="card h-100"><div class="card-body">
+        <h5>Vuelos en tiempo real</h5>
+        <p class="text-muted mb-0">Consultamos directamente el servicio web SOAP de Aerolineas Condor.</p>
+    </div></div></div>
+    <div class="col-md-4"><div class="card h-100"><div class="card-body">
+        <h5>Ruta al aeropuerto</h5>
+        <p class="text-muted mb-0">Calculamos como llegar al aeropuerto con OSRM y OpenStreetMap.</p>
+    </div></div></div>
+    <div class="col-md-4"><div class="card h-100"><div class="card-body">
+        <h5>Precios en tu moneda</h5>
+        <p class="text-muted mb-0">Convertimos el valor del boleto con tipos de cambio de Frankfurter.</p>
+    </div></div></div>
+</div>

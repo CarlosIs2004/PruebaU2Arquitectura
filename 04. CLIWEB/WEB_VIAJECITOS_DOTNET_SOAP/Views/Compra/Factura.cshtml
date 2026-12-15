@@ -1,0 +1,96 @@
+@model FacturaViewModel
+@{
+    ViewData["Title"] = "Factura " + Model.Factura.NumeroFactura;
+    var f = Model.Factura;
+}
+@section Head { <partial name="_Leaflet" /> }
+<div class="d-flex justify-content-between align-items-center mb-3 no-print">
+    <h2 class="mb-0">Compra realizada</h2>
+    <div>
+        <button class="btn btn-outline-secondary" onclick="window.print()">Imprimir</button>
+        <a asp-controller="Vuelos" asp-action="Buscar" class="btn btn-primary">Nueva compra</a>
+    </div>
+</div>
+<div class="row g-3">
+    <div class="col-lg-7">
+        <div class="factura shadow-sm mb-3">
+            <div class="d-flex justify-content-between">
+                <div>
+                    <h4 class="mb-0">Aerolineas Condor</h4>
+                    <div class="text-muted small">Vendido por Viajecitos SA</div>
+                </div>
+                <div class="text-end">
+                    <h5 class="mb-0">FACTURA</h5>
+                    <div><strong>@f.NumeroFactura</strong></div>
+                    <div class="small text-muted">@f.Fecha.ToString("dd/MM/yyyy HH:mm")</div>
+                    <span class="badge @(f.Estado == "PAGADA" ? "bg-success" : "bg-warning text-dark")">@f.Estado</span>
+                </div>
+            </div>
+            <hr />
+            <p class="mb-1"><strong>Cliente:</strong> @f.Nombres &middot; C.I. @f.Cedula @(f.Correo is null ? "" : "· " + f.Correo)</p>
+            <p class="mb-1"><strong>Vuelo #@f.Vuelo.Id:</strong> @f.Vuelo.NombreOrigen (@f.Vuelo.CiudadOrigen) &rarr; @f.Vuelo.NombreDestino (@f.Vuelo.CiudadDestino), salida @f.Vuelo.HoraSalida.ToString("dd/MM/yyyy HH:mm")</p>
+            <p><strong>Forma de pago:</strong> @f.FormaPago @(f.Cuotas is null ? "" : $"- {f.Cuotas} cuotas al {f.TasaAnual:N2}% anual")</p>
+            <table class="table table-sm">
+                <thead><tr><th>Descripción</th><th>Asiento</th><th class="text-end">Precio</th></tr></thead>
+                <tbody>
+                @foreach (var a in f.Asientos)
+                {
+                    <tr><td>Boleto @f.Vuelo.CiudadOrigen-@f.Vuelo.CiudadDestino</td><td>@a</td><td class="text-end">$@f.PrecioUnitario.ToString("N2")</td></tr>
+                }
+                </tbody>
+                <tfoot>
+                    <tr><td colspan="2" class="text-end">Subtotal</td><td class="text-end">$@f.Subtotal.ToString("N2")</td></tr>
+                    <tr><td colspan="2" class="text-end">IVA 15%</td><td class="text-end">$@f.Iva.ToString("N2")</td></tr>
+                    <tr class="fw-bold"><td colspan="2" class="text-end">TOTAL</td><td class="text-end">$@f.Total.ToString("N2")</td></tr>
+                </tfoot>
+            </table>
+        </div>
+
+        @if (f.Amortizacion.Length > 0)
+        {
+            <div class="factura shadow-sm mb-3">
+                <h5>Tabla de amortización</h5>
+                <p class="small text-muted">Método francés &middot; Monto $@f.Total.ToString("N2") &middot; @f.Cuotas cuotas &middot; @f.TasaAnual?.ToString("N2")% anual</p>
+                <table class="table table-sm table-striped">
+                    <thead><tr><th>#</th><th class="text-end">Cuota</th><th class="text-end">Interes</th><th class="text-end">Capital</th><th class="text-end">Saldo</th></tr></thead>
+                    <tbody>
+                    @foreach (var r in f.Amortizacion)
+                    {
+                        <tr><td>@r.Numero</td><td class="text-end">$@r.Cuota.ToString("N2")</td><td class="text-end">$@r.Interes.ToString("N2")</td><td class="text-end">$@r.Capital.ToString("N2")</td><td class="text-end">$@r.Saldo.ToString("N2")</td></tr>
+                    }
+                    </tbody>
+                    <tfoot class="fw-bold">
+                        <tr><td>Total</td><td class="text-end">$@f.Amortizacion.Sum(r => r.Cuota).ToString("N2")</td><td class="text-end">$@f.Amortizacion.Sum(r => r.Interes).ToString("N2")</td><td class="text-end">$@f.Amortizacion.Sum(r => r.Capital).ToString("N2")</td><td></td></tr>
+                    </tfoot>
+                </table>
+            </div>
+        }
+        <partial name="_Conversiones" model="Model.Conversiones" />
+    </div>
+    <div class="col-lg-5">
+        @if (Model.QrDataUri is not null)
+        {
+            <div class="card shadow-sm mb-3 text-center">
+                <div class="card-header">Pago con codigo QR <span class="text-muted small">(QRCoder)</span></div>
+                <div class="card-body">
+                    @if (f.Estado == "PENDIENTE")
+                    {
+                        <img src="@Model.QrDataUri" alt="QR de pago" class="img-fluid" style="max-width:260px" />
+                        <p class="small mt-2 mb-1">Referencia: <code>@f.ReferenciaQr</code></p>
+                        <p class="small text-muted">Escanee con su telefono para pagar $@f.Total.ToString("N2").</p>
+                        <a href="@Model.UrlPagoQr" class="btn btn-sm btn-outline-success no-print">Simular escaneo</a>
+                    }
+                    else
+                    {
+                        <div class="alert alert-success mb-0">Pago QR recibido. Referencia @f.ReferenciaQr</div>
+                    }
+                </div>
+            </div>
+        }
+        <partial name="_RutaAeropuerto" model="(Model.CiudadOrigen, Model.CiudadDestino)" />
+    </div>
+</div>
+@section Scripts {
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="~/js/ruta.js" asp-append-version="true"></script>
+}
