@@ -252,7 +252,7 @@ El mapa y el lector de QR son JavaScript del navegador: sirven igual con cualqui
 
 ## 7. Herramientas según la tecnología elegida
 
-Solo las tres opciones posibles. Versiones a confirmar el día que se arranque.
+Solo las tres opciones posibles. Versiones a confirmar el día que se arranque. Plan detallado de la opción SOAP + .NET: [PLAN-SOAP-DOTNET.md](PLAN-SOAP-DOTNET.md).
 
 | Pieza | SOAP + Java | SOAP + .NET | REST + .NET |
 |---|---|---|---|
