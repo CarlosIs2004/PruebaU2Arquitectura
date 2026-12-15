@@ -4,31 +4,10 @@ services:
     environment:
       ACCEPT_EULA: "Y"
       MSSQL_PID: Express
-      MSSQL_SA_PASSWORD: ${MSSQL_SA_PASSWORD:?Create .env as described in README.md}
-      MSSQL_MEMORY_LIMIT_MB: 1536
+      MSSQL_SA_PASSWORD: ${MSSQL_SA_PASSWORD:?Create .env with MSSQL_SA_PASSWORD}
       TZ: ${TZ:-America/Guayaquil}
     ports: ["127.0.0.1:${SQL_PORT:-14330}:1433"]
     volumes: ["sqldata:/var/opt/mssql"]
-    healthcheck:
-      test: ["CMD-SHELL", "/opt/mssql-tools18/bin/sqlcmd -C -S localhost -U sa -P \"$$MSSQL_SA_PASSWORD\" -Q 'SELECT 1' -b"]
-      interval: 5s
-      timeout: 5s
-      retries: 40
-
-  db-init:
-    image: mcr.microsoft.com/mssql/server:2022-latest
-    entrypoint: ["/bin/bash", "/database/init.sh"]
-    environment:
-      DB_HOST: ${DB_HOST:-sqlserver}
-      DB_ADMIN_USER: ${DB_ADMIN_USER:-sa}
-      DB_ADMIN_PASSWORD: ${DB_ADMIN_PASSWORD:-${MSSQL_SA_PASSWORD}}
-      FIFA_DB_PASSWORD: ${FIFA_DB_PASSWORD:?}
-      BANCO_DB_PASSWORD: ${BANCO_DB_PASSWORD:?}
-      TICKET_DB_PASSWORD: ${TICKET_DB_PASSWORD:?}
-    volumes: ["./database:/database:ro"]
-    depends_on:
-      sqlserver:
-        condition: service_healthy
 
 volumes:
   sqldata:
