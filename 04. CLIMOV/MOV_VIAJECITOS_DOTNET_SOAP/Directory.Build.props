@@ -1,0 +1,7 @@
+<Project>
+  <!-- aapt2 fails on long Windows paths (APT2098/APT2261): keep Android build output in a short folder. -->
+  <PropertyGroup Condition="'$(OS)' == 'Windows_NT'">
+    <BaseIntermediateOutputPath>$(SystemDrive)\vjmov\obj\</BaseIntermediateOutputPath>
+    <BaseOutputPath>$(SystemDrive)\vjmov\bin\</BaseOutputPath>
+  </PropertyGroup>
+</Project>
