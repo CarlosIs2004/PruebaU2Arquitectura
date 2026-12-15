@@ -1,0 +1,10 @@
+target/
+.env
+.env.test
+.idea/
+.vscode/
+.codegraph/
+*.class
+.atl/
+.~*
+~$*
