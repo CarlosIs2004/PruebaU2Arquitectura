@@ -1,8 +1,8 @@
-# Plan: TicketPremium FIFA 2026, nueva versión (independiente de la tecnología)
+# Plan: TicketPremium FIFA 2026, nueva versión (requisitos, contratos y casos de prueba)
 
-> **Estado (15/12/2026):** plan revisado; todavía no hay código en este repositorio. La tecnología la define el docente entre tres opciones: **SOAP + Java**, **SOAP + .NET** o **REST + .NET**. Este plan deja preparado todo lo que no depende de ella.
+> **Estado (15/12/2026):** el docente decidió la tecnología: **SOAP + .NET** (decisión D1). El plan de implementación es [PLAN-SOAP-DOTNET.md](PLAN-SOAP-DOTNET.md); este documento conserva los requisitos, los contratos, los casos de prueba, las fases y las decisiones.
 >
-> **Dato clave:** el enunciado (sección *Restricciones*) dice: *"La integración de los sistemas se la debe realizar utilizando Web Services que utilicen el protocolo SOAP y como herramienta JAVA."* Mientras no haya otra indicación, **SOAP + Java es la opción más probable**.
+> **Dato clave:** el enunciado (sección *Restricciones*) dice: *"La integración de los sistemas se la debe realizar utilizando Web Services que utilicen el protocolo SOAP y como herramienta JAVA."* El docente indicó **.NET en lugar de Java**. Conviene tener esa indicación por escrito para la defensa.
 
 ## 0. Punto de partida
 
@@ -41,7 +41,7 @@ Cada requisito tiene un identificador para marcarlo como terminado y demostrarlo
 | R16 | Mashups de los talleres de clase | TicketPremium |
 | R17 | Banco: aplicación separada que solo expone servicios | Banco |
 | R18 | TicketPremium y FIFA demostrablemente separados | Todos |
-| R19 | Integración por servicios web (SOAP y Java, según el enunciado) | Todos |
+| R19 | Integración por servicios web SOAP. El enunciado dice Java; el docente decidió .NET (D1) | Todos |
 | R20 | Pantallas de las figuras 65 a 71: bienvenida, partidos, asientos, pago, mis compras, carrito y administración | TicketPremium (web) |
 | R21 | Modelo de datos de la facturación, definido por el estudiante | TicketPremium |
 | R22 | Módulo de crédito en el mismo esquema del Core: solo el crédito y su tabla de amortización | Banco |
@@ -59,7 +59,7 @@ Los scripts originales no usan los nombres del enunciado. Conviene tener esta eq
 | `PRECIO` | `PrecioBase` | Solo cambia el nombre |
 | `DISPONIBILIDAD` | **No existe.** La referencia cuenta los asientos `LIBRE` | Ver la decisión D5 |
 
-## 2. Arquitectura (igual en cualquier tecnología)
+## 2. Arquitectura
 
 ```text
   Consola · Escritorio · Web · Móvil
@@ -78,7 +78,7 @@ Los scripts originales no usan los nombres del enunciado. Conviene tener esta eq
 - Tres aplicaciones, tres bases y tres puertos. Ningún sistema lee la base de otro.
 - Los clientes solo hablan con TicketPremium (ver la decisión D6).
 - FIFA es la autoridad sobre partidos, precios y asientos. TicketPremium es la autoridad sobre clientes y facturas.
-- Cada aplicación se separa en capas: **exposición** (SOAP o REST), **servicio** (reglas de negocio), **repositorio** (datos) y **modelo**. Solo la capa de exposición cambia entre SOAP y REST: las reglas y las pruebas son las mismas.
+- Cada aplicación se separa en capas: **exposición** (SOAP), **servicio** (reglas de negocio), **repositorio** (datos) y **modelo**.
 
 ### Estructura del repositorio
 
@@ -97,7 +97,7 @@ En .NET, una solución (`.sln`) con un proyecto por carpeta.
 
 | Pieza | Por qué no depende de la tecnología | Origen |
 |---|---|---|
-| Bases de datos SQL Server | Java y .NET usan el mismo SQL Server | `database/` de la referencia (originales, ajustes y migraciones) |
+| Bases de datos SQL Server | La referencia (Java) y esta versión (.NET) usan el mismo SQL Server | `database/` de la referencia (originales, ajustes y migraciones) |
 | Docker Compose de SQL Server | Solo levanta la base | Servicio de la base en el `docker-compose.yml` de la referencia |
 | Contrato de cada servicio | Lista de operaciones, entradas, salidas y errores | Sección 4 |
 | Casos de prueba con resultados esperados | Son números, no código | Sección 5 |
@@ -131,26 +131,24 @@ Ya están resueltas en los scripts de ajuste de la referencia; se copian tal cua
 
 ## 4. Contratos de servicio
 
-Cada operación se escribe una sola vez y después se traduce: en SOAP es una operación del WSDL; en REST, una ruta.
-
 ### Reglas comunes
 
 | Tema | Regla |
 |---|---|
-| Errores | SOAP: Fault cuyo `detail` lleva `ErrorServicio` con `codigo` y `mensaje`. REST: código HTTP y el mismo cuerpo en JSON |
+| Errores | Fault SOAP cuyo `detail` lleva `ErrorServicio` con `codigo` y `mensaje` |
 | Dinero | Decimal con 2 decimales, nunca `float` ni `double`. Redondeo a la mitad hacia arriba (sección 5) |
 | Fechas | ISO 8601 (`xs:dateTime` en SOAP) |
 | "Hoy" | Fecha de la zona horaria `TZ` del sistema, calculada por la aplicación y no con `GETDATE()`: en Amazon RDS el servidor usa UTC por defecto. Un partido se muestra hasta el final del día en que se juega |
-| Sesión | `IniciarSesion` devuelve un token. En SOAP viaja en una cabecera `Token`; en REST, en `Authorization: Bearer` |
+| Sesión | `IniciarSesion` devuelve un token, que viaja en una cabecera SOAP `Token` |
 | FIFA y Banco | No piden token: son de uso interno y su puerto solo se abre en `localhost` |
 
-| Código de error | SOAP | REST |
-|---|---|---|
-| `DATOS_INVALIDOS` | Fault | 400 |
-| `NO_AUTENTICADO` / `SIN_PERMISO` | Fault | 401 / 403 |
-| `NO_EXISTE` | Fault | 404 |
-| `CONFLICTO` (asiento ocupado, reserva vencida, cliente con facturas) | Fault | 409 |
-| `CREDITO_RECHAZADO` | Respuesta con motivos (no es un error técnico) | 200 con motivos |
+| Código de error | SOAP |
+|---|---|
+| `DATOS_INVALIDOS` | Fault |
+| `NO_AUTENTICADO` / `SIN_PERMISO` | Fault |
+| `NO_EXISTE` | Fault |
+| `CONFLICTO` (asiento ocupado, reserva vencida, cliente con facturas) | Fault |
+| `CREDITO_RECHAZADO` | Respuesta con motivos (no es un error técnico) |
 
 ### FIFA
 
@@ -186,6 +184,8 @@ Una reserva sin confirmar vence a los 10 minutos: sus asientos cuentan como libr
 | Administración | CRUD de países, estadios, localidades, partidos y clientes | R9 |
 | Reportes | `ResumenVentasPartido`, `ConsultarOcupanteAsiento` (solo administrador) | R8, R15 |
 | Mashups | `ConvertirMoneda`, `GenerarQr`, `LeerQr` | R16 |
+
+**Nota:** con la decisión N1 de [PLAN-SOAP-DOTNET.md](PLAN-SOAP-DOTNET.md), la administración, los reportes y los mashups son acciones de la web MVC, no operaciones SOAP. El contrato SOAP de TicketPremium cubre solo lo que usan la consola, el escritorio y el móvil: sesión, catálogo, compra y consultas.
 
 ### Factura
 
@@ -237,7 +237,7 @@ Las cédulas son las de los datos de prueba de la referencia.
 | Localidad agotada | Disponibilidad 0 | No aparece en la lista |
 | Reporte | Ventas de un partido | Por localidad: asientos vendidos y suma de sus precios. No cuenta facturas pendientes ni anuladas |
 
-**Redondeo:** a 2 decimales y a la mitad hacia arriba, fila por fila. En Java, `RoundingMode.HALF_UP` (como la referencia); en .NET, `MidpointRounding.AwayFromZero`, porque `Math.Round` redondea al par por defecto y daría otros centavos.
+**Redondeo:** a 2 decimales y a la mitad hacia arriba, fila por fila. En .NET, `MidpointRounding.AwayFromZero`, equivalente al `RoundingMode.HALF_UP` de la referencia: `Math.Round` redondea al par por defecto y daría otros centavos.
 
 ## 6. Mashups
 
@@ -245,35 +245,14 @@ Las cédulas son las de los datos de prueba de la referencia.
 |---|---|---|---|
 | Plantilla del estadio (enunciado) | Mapa de asientos libres, reservados y vendidos; por asiento, factura, cliente y ocupante | Web y servidor | Ninguno: usa `ConsultarAsientos` y `ConsultarOcupanteAsiento` |
 | Conversión de moneda (taller) | Total en MXN, CAD o EUR | Servidor | API de Frankfurter |
-| Códigos QR (taller) | Una entrada con QR por asiento; el administrador la lee | Servidor genera; navegador lee | ZXing (Java) o QRCoder (.NET); `html5-qrcode` |
+| Códigos QR (taller) | Una entrada con QR por asiento; el administrador la lee | Servidor genera; navegador lee | QRCoder y `html5-qrcode` |
 | Mapa y mejor ruta (taller) | "Cómo llegar" al estadio | Navegador | Leaflet, OpenStreetMap y OSRM |
 
 El mapa y el lector de QR son JavaScript del navegador: sirven igual con cualquier tecnología de servidor. **Confirmado (14/12/2026):** son los tres mashups del taller de EurekaBank.
 
-## 7. Herramientas según la tecnología elegida
+## 7. Tecnología
 
-Solo las tres opciones posibles. Versiones a confirmar el día que se arranque. Plan detallado de la opción SOAP + .NET: [PLAN-SOAP-DOTNET.md](PLAN-SOAP-DOTNET.md).
-
-| Pieza | SOAP + Java | SOAP + .NET | REST + .NET |
-|---|---|---|---|
-| Servidor de servicios | Jakarta XML Web Services (JAX-WS): GlassFish 7 (Metro) o Apache CXF | CoreWCF sobre ASP.NET Core | ASP.NET Core Web API |
-| Cliente de servicios | `wsimport` (`jaxws-maven-plugin`) o CXF `wsdl2java` | `dotnet-svcutil` | `HttpClient` |
-| Datos | JPA + controlador `mssql-jdbc` | Entity Framework Core (SQL Server) | Entity Framework Core |
-| Web MVC | Jakarta Faces o Servlets + JSP | ASP.NET Core MVC (Razor) | ASP.NET Core MVC (Razor) |
-| Consola | Java | .NET | .NET |
-| Escritorio | Swing o JavaFX | WinForms o WPF (solo Windows) | WinForms o WPF (solo Windows) |
-| Móvil | Android (Java) + ksoap2 o XML armado a mano | .NET MAUI | .NET MAUI |
-| Claves de prueba (BCrypt) | La biblioteca de la referencia | BCrypt.Net-Next | BCrypt.Net-Next |
-| Pruebas | JUnit 5 | xUnit | xUnit |
-
-Consideraciones:
-
-- **Payara Micro, el servidor de la referencia, no trae JAX-WS** según el propio equipo de Payara. Para SOAP + Java hay que cambiar de servidor (GlassFish 7 completo, o CXF). Confirmarlo en la fase B.
-- **Con SOAP, la web conviene hacerla en el servidor con MVC** (JSF, JSP o Razor). Así el navegador no maneja XML y el requisito R9 de MVC queda más claro.
-- **En Android no hay soporte nativo para SOAP.** La última versión de ksoap2-android es de 2019 y se publicó en un repositorio de Sonatype que puede ya no estar disponible. Plan B: armar el sobre SOAP a mano con `HttpURLConnection` y leer la respuesta con `XmlPullParser`. Es la pieza más laboriosa de la opción SOAP.
-- **Si se elige .NET, WinForms y WPF solo funcionan en Windows**, y este equipo usa Fedora. Habría que desarrollar el escritorio en Windows o usar una alternativa multiplataforma como Avalonia, si el docente la acepta.
-- **Las claves de los usuarios de prueba están guardadas con BCrypt.** En .NET hay que verificarlas con una biblioteca BCrypt, no con el hash de ASP.NET Identity; si no, los usuarios de prueba no pueden entrar.
-- **Lo que se reutiliza de la referencia:** con SOAP + Java, las reglas de la capa `service`, el modelo JPA y las pruebas; se cambia sobre todo la capa de exposición y los clientes. Con .NET solo se reutilizan los scripts SQL, los contratos y los casos de prueba; el código Java sirve como guía de lectura.
+La tecnología está decidida: **SOAP + .NET** (D1). Todo lo propio de ella (herramientas, entorno en Windows y en Fedora, estructura de la solución, pasos de cada fase y riesgos técnicos) está en [PLAN-SOAP-DOTNET.md](PLAN-SOAP-DOTNET.md).
 
 ## 8. Fases
 
@@ -282,7 +261,7 @@ La fase B prueba primero lo más riesgoso: llamar a un servicio desde cada tipo 
 | Fase | Cuándo | Contenido | Se considera terminada cuando |
 |---|---|---|---|
 | A. Preparación | Ya | Copiar `database/` y el servicio de SQL Server desde la referencia; contratos y casos de prueba (este documento). Cubre R21 y R22 | `docker compose up` crea las tres bases en este repositorio y el plan está revisado |
-| B. Esqueleto de punta a punta | Al conocer la tecnología | Tres aplicaciones que exponen una operación de prueba leyendo su base, y la misma operación llamada desde consola, escritorio, web y móvil. Demuestra R18 y R19 | Cada cliente muestra la respuesta, incluido el móvil |
+| B. Esqueleto de punta a punta | Ya: la tecnología está decidida | Tres aplicaciones que exponen una operación de prueba leyendo su base, y la misma operación llamada desde consola, escritorio, web y móvil. Demuestra R18 y R19 | Cada cliente muestra la respuesta, incluido el móvil |
 | C. FIFA | Después de B | R1 a R4 | Pasan venta doble, partidos pasados, localidad agotada, reserva vencida y confirmación repetida |
 | D. Banco | En paralelo con C | R12 a R14 y R17 | Pasan el caso de 450,00, los límites de plazo y un rechazo por cada regla |
 | E1. TicketPremium: catálogo y administración | Después de C | Sesión, R6 y R9 | Los clientes de B listan partidos y localidades reales; funciona el CRUD |
@@ -296,11 +275,16 @@ La fase B prueba primero lo más riesgoso: llamar a un servicio desde cada tipo 
 
 ## 9. Decisiones
 
+### Tomadas
+
+| # | Decisión | Resultado |
+|---|---|---|
+| D1 | Tecnología | SOAP + .NET, docente, 15/12/2026 |
+
 ### Pendientes
 
 | # | Decisión | Quién | Propuesta mientras tanto |
 |---|---|---|---|
-| D1 | Tecnología: SOAP + Java, SOAP + .NET o REST + .NET | Docente | SOAP + Java, por el enunciado |
 | D2 | Valor del IVA | Docente | 15 %, según la pantalla de pago del enunciado |
 | D3 | 30 % o 35 % para el monto máximo (el texto y la fórmula no coinciden) | Docente | 30 %, la fórmula, como valor configurable |
 | D4 | Si las bases van en AWS | Docente | Solo las bases, al final |
@@ -322,10 +306,7 @@ La fase B prueba primero lo más riesgoso: llamar a un servicio desde cada tipo 
 
 | Riesgo | Mitigación |
 |---|---|
-| La tecnología se define tarde y queda poco tiempo | Terminar la fase A ahora; en la fase B, probar primero los clientes |
-| SOAP en Android: ksoap2 no tiene mantenimiento | Probarlo en la fase B, con el plan B del XML armado a mano |
-| Payara Micro no sirve para SOAP | Elegir y probar el servidor en la fase B |
-| Escritorio .NET solo en Windows | Desarrollar en Windows o pedir permiso para usar Avalonia |
+| Escritorio .NET solo en Windows | Decisión N2 de [PLAN-SOAP-DOTNET.md](PLAN-SOAP-DOTNET.md) |
 | Centavos distintos entre tecnologías por el redondeo | Los casos de la sección 5 como pruebas automáticas |
 | Los datos vencen: los partidos terminan el 24/01/2027 y los depósitos de prueba valen un mes desde la instalación | Antes de la demostración, actualizar las fechas de los partidos y renovar los depósitos (`banco_movimientos.sql`) |
 | Venta doble de un asiento | Actualización condicionada al estado `LIBRE`, índice único y prueba de concurrencia |
@@ -336,4 +317,4 @@ La fase B prueba primero lo más riesgoso: llamar a un servicio desde cada tipo 
 
 ## Siguiente paso
 
-Fase A: copiar `database/` y el servicio de SQL Server del Compose desde la referencia, y comprobar que las tres bases se crean con un comando.
+Fase B, tal como la describe [PLAN-SOAP-DOTNET.md](PLAN-SOAP-DOTNET.md), cuando el estudiante autorice el inicio de la implementación.
